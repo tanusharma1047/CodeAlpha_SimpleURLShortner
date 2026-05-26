@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simple URL Shortener</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+      h1 { text-align: center; }
+      form { display: grid; gap: 12px; }
+      input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; }
+      button { padding: 12px 16px; border: none; background: #0066cc; color: white; border-radius: 6px; cursor: pointer; }
+      button:hover { background: #0055aa; }
+      .result { margin-top: 20px; padding: 16px; background: #f4f8ff; border: 1px solid #d4e3ff; border-radius: 8px; }
+      .error { color: #b00020; }
+      a.short-link { color: #0066cc; word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <h1>Simple URL Shortener</h1>
+    <form id="shorten-form">
+      <label for="url">Enter a long URL:</label>
+      <input id="url" name="url" type="text" placeholder="https://example.com/page" required />
+      <button type="submit">Shorten URL</button>
+    </form>
+    <div id="output"></div>
+
+    <script>
+      const form = document.getElementById('shorten-form');
+      const output = document.getElementById('output');
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        output.innerHTML = '';
+        const url = document.getElementById('url').value.trim();
+        if (!url) return;
+
+        try {
+          const response = await fetch('/api/shorten', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            output.innerHTML = `<p class="error">${data.error || 'Unable to shorten URL.'}</p>`;
+            return;
+          }
+
+          output.innerHTML = `
+            <div class="result">
+              <p>Short URL created:</p>
+              <p><a class="short-link" href="${data.short_url}" target="_blank">${data.short_url}</a></p>
+            </div>
+          `;
+        } catch (error) {
+          output.innerHTML = `<p class="error">Network error. Please try again.</p>`;
+        }
+      });
+    </script>
+  </body>
+</html>
